@@ -20,6 +20,9 @@ class TVController(ABC):
     def is_playing(self, package: str) -> bool | None:
         """True/False if the device can report media playback state for the app, None if unknown."""
         return None
+    def foreground_package(self) -> str | None:
+        """Package of the app currently on screen, None if unknown."""
+        return None
 
 def parse_media_session_playing(dumpsys: str, package: str) -> bool | None:
     """Parse `dumpsys media_session`: True if any session of `package` is PLAYING (state=3),
@@ -58,6 +61,10 @@ class ADBController(TVController):
     def is_playing(self, package: str) -> bool | None:
         out = subprocess.run(self.prefix + ['shell', 'dumpsys', 'media_session'], capture_output=True, text=True, timeout=20)
         return parse_media_session_playing(out.stdout, package)
+    def foreground_package(self) -> str | None:
+        out = subprocess.run(self.prefix + ['shell', 'dumpsys', 'window'], capture_output=True, text=True, timeout=20)
+        m = re.search(r'mCurrentFocus=Window\{\S+ \S+ ([\w.]+)/', out.stdout)
+        return m.group(1) if m else None
     def screenshot(self) -> bytes:
         data = subprocess.check_output(self.prefix + ['exec-out', 'screencap', '-p'], timeout=25)
         if not data.startswith(b'\x89PNG'):

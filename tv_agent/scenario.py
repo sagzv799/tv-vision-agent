@@ -96,6 +96,10 @@ class TVSession:
         self._note(f"Frame change {pb['frame_change']}, model says full-screen video: {model}"
                    f" (attempt {pb.get('attempt', 1)}).")
         if not pb['playing']:
+            foreground = self.controller.foreground_package()
+            if foreground and foreground != package:
+                raise StepFailed(f'{package} is no longer on screen; {foreground} is in the foreground. '
+                                 'The app was closed or sent to the background (for example by a Home press on a remote).')
             raise StepFailed('No full-screen video playback detected. ' + str(pb.get('model_reason', '')))
         return pb
 
