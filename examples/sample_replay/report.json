@@ -1,0 +1,31 @@
+{
+  "flow": "demo_search",
+  "app": "com.example.tvapp",
+  "goal": "Open the Search screen from the home row",
+  "steps": [
+    {
+      "step": 1,
+      "action": "BACK",
+      "similarity": 1.0
+    },
+    {
+      "step": 2,
+      "action": "RIGHT",
+      "similarity": 1.0
+    },
+    {
+      "step": 3,
+      "action": "RIGHT",
+      "similarity": 1.0
+    },
+    {
+      "step": 4,
+      "action": "OK",
+      "similarity": 1.0
+    }
+  ],
+  "status": "PASS",
+  "error": null,
+  "run_dir": "runs/replay_20261129T140451_678088Z",
+  "final_similarity": 1.0
+}

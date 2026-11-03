@@ -1,0 +1,47 @@
+{
+  "name": "demo_search",
+  "app": "com.example.tvapp",
+  "goal": "Open the Search screen from the home row",
+  "steps": [
+    {
+      "action": "BACK",
+      "reason": "scripted",
+      "screen_state": "",
+      "wait": 0.5,
+      "reference": "step_000.png",
+      "check": true
+    },
+    {
+      "action": "RIGHT",
+      "reason": "scripted",
+      "screen_state": "",
+      "wait": 0.5,
+      "reference": "step_001.png",
+      "check": true
+    },
+    {
+      "action": "RIGHT",
+      "reason": "scripted",
+      "screen_state": "",
+      "wait": 0.5,
+      "reference": "step_002.png",
+      "check": true
+    },
+    {
+      "action": "OK",
+      "reason": "scripted",
+      "screen_state": "",
+      "wait": 0.5,
+      "reference": "step_003.png",
+      "check": true
+    }
+  ],
+  "launch_wait": 1,
+  "verify_playback": false,
+  "playback_wait": 8.0,
+  "min_similarity": 0.8,
+  "min_frame_change": 0.01,
+  "playback_question": "Does this screenshot show actual video content (a movie scene or an ad) filling the whole screen? Answer \"no\" if any app menu, program guide, channel list, grid of movie tiles, \"Loading\" text, spinner or mostly black/blank screen is visible.",
+  "model": "qwen3-vl:4b",
+  "recorded_at": "2026-11-29T14:04:51.677939+00:00"
+}
