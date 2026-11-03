@@ -24,6 +24,38 @@ Nothing is tied to a particular app: you point it at an app package, give it a g
 
 **Playback confirmation** (for video apps) combines two signals: the video frames are changing, and the model answers "yes" to one question about both frames, namely whether actual video fills the screen with no menu, guide or loading spinner. Neither signal is enough by itself. Some live-TV apps play a channel *behind* their guide, so frames change even on the menu, and a model looking at a single frame can mistake a spinner for video. Turn it off with `--no-playback-check` for apps that don't play video.
 
+## Tests in plain English
+
+Tests for a real TV are written in Gherkin. Any `.feature` file you put in [`features/tv/`](features/tv/) runs with the generic steps in [`tests/bdd/test_app_steps.py`](tests/bdd/test_app_steps.py), so testing a new app needs no Python. The template [`features/tv/example_app.feature`](features/tv/example_app.feature):
+
+```gherkin
+Feature: Example app smoke test
+
+  Scenario: Start a video from the app's menu
+    Given the app under test is freshly launched
+    When I press "BACK, LEFT x3"
+    And I press "DOWN x2, OK"
+    And I press "RIGHT, OK"
+    Then a video is playing full screen
+```
+
+| Step | What it does |
+|---|---|
+| `Given the app "<package>" is freshly launched` | force-stop, launch, wait `--launch-wait` seconds (default 15) |
+| `Given the app under test is freshly launched` | same, for the package given by `--tv-app` / `TV_APP` |
+| `When I press "BACK, LEFT x3, OK"` | press the keys (`x3` repeats a key) |
+| `When I press "<keys>" and see the screen in "<png>"` | press the keys, then fail if the screen doesn't match a recorded screenshot, such as one from `flows/<name>/` |
+| `Then a video is playing full screen` | frames changing + the model confirms both frames are full-screen video |
+| `Then the screen shows "<description>"` | ask the model a yes/no question about the current screen, for apps without video |
+
+Run it:
+
+```bash
+pytest tests/bdd --tv-serial <device-ip>:5555 --tv-app <package> -v -s
+```
+
+Each run writes `runs/bdd_<scenario>_<time>/report.html`. The report has one card per Gherkin step showing the keys pressed, the match score, and the expected and actual screens side by side. [`examples/gherkin_report/report.html`](examples/gherkin_report/report.html) is an example from the simulated TV; download the folder and open the file. Without `--tv-serial`, the `features/tv/` scenarios are skipped, and the demo scenario ([`features/demo_tv.feature`](features/demo_tv.feature)) runs against the simulated TV.
+
 ## Setup
 
 Requires Python 3.10+, [Ollama](https://ollama.com/download) 0.12.7 or newer, and Android platform-tools (`adb`).
@@ -100,8 +132,11 @@ Each step prints how closely the screen matched its recorded reference, and the 
 - **`tv_agent/agent.py`:** the model loop (screenshot → decide → press), plus yes/no screen checks.
 - **`tv_agent/flow.py`:** saving flows, replaying them with screen-drift detection, and checking playback.
 - **`flows/demo_search/`:** a flow recorded on the simulated TV.
-- **`examples/`:** a sample replay report and an overview image.
-- **`tests/`:** tests that need neither a TV nor Ollama. Run them with `pytest -q`.
+- **`examples/`:** a sample replay report, a sample Gherkin report and an overview image.
+- **`features/`:** Gherkin scenarios: `tv/` for real TVs (any app), plus a demo scenario that needs no TV.
+- **`tests/bdd/`:** the generic step definitions, plus the pytest-bdd wiring that generates the HTML report.
+- **`tv_agent/scenario.py`, `tv_agent/html_report.py`:** the code behind the steps (press keys, check the screen, confirm playback) and the report writer.
+- **`tests/`:** tests that need neither a TV nor Ollama. Run them with `pytest -q`; the TV scenarios are skipped unless you pass `--tv-serial`.
 
 ## Limitations
 
